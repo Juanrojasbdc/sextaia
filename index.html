@@ -69,6 +69,8 @@ h2{font:700 clamp(1.8rem,4vw,2.6rem)/1.1 var(--display);letter-spacing:-.03em;ma
 article{max-width:68ch}
 article h1{font:800 clamp(2rem,5vw,3.2rem)/1.05 var(--display);letter-spacing:-.035em;margin:10px 0 18px}
 article p{margin:0 0 1.1em}
+  article h2,article h3,article h4{font:700 1.4rem/1.2 var(--display);letter-spacing:-.02em;margin:1.6em 0 .5em}
+article a{text-underline-offset:3px}
 .volver{font:500 1rem var(--display);background:none;border:0;color:var(--fg);cursor:pointer;padding:0;text-decoration:underline;margin-bottom:20px}
 .adjunto{display:inline-block;margin-top:10px;font:700 1rem var(--display);border:2px solid var(--fg);padding:10px 22px;border-radius:999px;text-decoration:none}
 .adjunto:hover{background:var(--fg);color:var(--bg)}
@@ -219,12 +221,32 @@ function pintarLista(){
 }
 $("buscar").oninput = e => { q = e.target.value; pintarLista(); };
 
+function limpiar(html){
+  const OK = ["P","H2","H3","H4","A","EM","STRONG","UL","OL","LI","BLOCKQUOTE","BR"];
+  const doc = new DOMParser().parseFromString(html,"text/html");
+  const frag = document.createDocumentFragment();
+  (function copiar(origen,destino){
+    origen.childNodes.forEach(n=>{
+      if(n.nodeType===3){ destino.append(n.textContent); return; }
+      if(n.nodeType!==1 || ["SCRIPT","STYLE"].includes(n.tagName)) return;
+      if(!OK.includes(n.tagName)){ copiar(n,destino); return; }
+      const e = document.createElement(n.tagName);
+      if(n.tagName==="A"){
+        const h = n.getAttribute("href")||"";
+        if(/^https?:\/\//i.test(h)){ e.href=h; e.target="_blank"; e.rel="noopener noreferrer"; }
+      }
+      copiar(n,e); destino.append(e);
+    });
+  })(doc.body,frag);
+  return frag;
+}
+  
 function abrir(p){
   const a = $("articulo"); a.replaceChildren();
   const s = document.createElement("small"); s.textContent = [p.reino, p.categoria, fecha(p.created_at)].filter(Boolean).join(", ");
   const h = document.createElement("h1"); h.textContent = p.titulo;
   a.append(s,h);
-  (p.cuerpo||"").split(/\n{2,}/).forEach(t=>{ const x=document.createElement("p"); x.textContent=t; a.append(x); });
+  a.append(limpiar(p.cuerpo||""));
   if(p.file_url && /^https:\/\//.test(p.file_url)){
     const l = document.createElement("a"); l.className="adjunto"; l.href=p.file_url;
     l.target="_blank"; l.rel="noopener"; l.textContent="Abrir archivo adjunto"; a.append(l);
