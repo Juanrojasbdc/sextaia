@@ -259,6 +259,7 @@ function limpiar(html){
   })(doc.body,frag);
   return frag;
 }
+  
 function abrir(p){
   const a = $("articulo"); a.replaceChildren();
   const s = document.createElement("small"); s.textContent = [p.reino, p.categoria, fecha(p.created_at)].filter(Boolean).join(", ");
