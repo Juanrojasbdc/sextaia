@@ -240,7 +240,25 @@ function limpiar(html){
   })(doc.body,frag);
   return frag;
 }
-  
+  function limpiar(html){
+  const OK = ["P","H2","H3","H4","A","EM","STRONG","UL","OL","LI","BLOCKQUOTE","BR"];
+  const doc = new DOMParser().parseFromString(html,"text/html");
+  const frag = document.createDocumentFragment();
+  (function copiar(origen,destino){
+    origen.childNodes.forEach(n=>{
+      if(n.nodeType===3){ destino.append(n.textContent); return; }
+      if(n.nodeType!==1 || ["SCRIPT","STYLE"].includes(n.tagName)) return;
+      if(!OK.includes(n.tagName)){ copiar(n,destino); return; }
+      const e = document.createElement(n.tagName);
+      if(n.tagName==="A"){
+        const h = n.getAttribute("href")||"";
+        if(/^https?:\/\//i.test(h)){ e.href=h; e.target="_blank"; e.rel="noopener noreferrer"; }
+      }
+      copiar(n,e); destino.append(e);
+    });
+  })(doc.body,frag);
+  return frag;
+}
 function abrir(p){
   const a = $("articulo"); a.replaceChildren();
   const s = document.createElement("small"); s.textContent = [p.reino, p.categoria, fecha(p.created_at)].filter(Boolean).join(", ");
