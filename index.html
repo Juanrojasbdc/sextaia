@@ -71,6 +71,9 @@ article h1{font:800 clamp(2rem,5vw,3.2rem)/1.05 var(--display);letter-spacing:-.
 article p{margin:0 0 1.1em}
 article h2,article h3,article h4{font:700 1.4rem/1.2 var(--display);letter-spacing:-.02em;margin:1.6em 0 .5em}
 article a{text-underline-offset:3px}
+article figure{margin:1.6em 0}
+article img{display:block;max-width:min(100%,460px);height:auto;border-radius:12px}
+article figcaption{font-size:.9rem;color:var(--suave);margin-top:.6em}
 article blockquote{margin:1.4em 0;padding:.2em 0 .2em 1.2em;border-left:3px solid var(--fg);color:var(--suave)}
 .volver{font:500 1rem var(--display);background:none;border:0;color:var(--fg);cursor:pointer;padding:0;text-decoration:underline;margin-bottom:20px}
 .adjunto{display:inline-block;margin-top:10px;font:700 1rem var(--display);border:2px solid var(--fg);padding:10px 22px;border-radius:999px;text-decoration:none}
@@ -222,7 +225,7 @@ function pintarLista(){
 $("buscar").oninput = e => { q = e.target.value; pintarLista(); };
 
 function limpiar(html){
-  const OK = ["P","H2","H3","H4","A","EM","STRONG","UL","OL","LI","BLOCKQUOTE","BR"];
+  const OK = ["P","H2","H3","H4","A","EM","STRONG","UL","OL","LI","BLOCKQUOTE","BR","FIGURE","FIGCAPTION","IMG"];
   const doc = new DOMParser().parseFromString(html,"text/html");
   const frag = document.createDocumentFragment();
   (function copiar(origen,destino){
@@ -234,6 +237,11 @@ function limpiar(html){
       if(n.tagName==="A"){
         const h = n.getAttribute("href")||"";
         if(/^https?:\/\//i.test(h)){ e.href=h; e.target="_blank"; e.rel="noopener noreferrer"; }
+      }
+      if(n.tagName==="IMG"){
+        const src = n.getAttribute("src")||"";
+        if(!/^(https:\/\/|\/(?!\/))/.test(src)) return;
+        e.src = src; e.alt = n.getAttribute("alt")||""; e.loading = "lazy";
       }
       copiar(n,e); destino.append(e);
     });
@@ -260,4 +268,3 @@ cargar().then(()=>{ pintarFiltros(); pintarLista(); });
 </script>
 </body>
 </html>
-
