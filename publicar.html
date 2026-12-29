@@ -122,5 +122,18 @@ $("publicar").onclick = async () => {
   $("publicar").disabled = false;
 };
 </script>
-</body>
+< <style>
+@media (max-width:600px){nav{height:auto;flex-wrap:wrap;padding:10px 0}.menu{flex-wrap:wrap;gap:12px}}
+</style>
+<script>
+const enlace = document.createElement("a");
+enlace.href = "#bitacora";
+enlace.textContent = "Pregunta del día";
+document.querySelector('.menu a[href="#proyecto"]').before(enlace);
+enlace.onclick = () => {
+  fTema = "Pregunta del día"; fReino = "Todos"; q = ""; $("buscar").value = "";
+  $("volver").onclick(); pintarFiltros(); pintarLista();
+};
+</script>
+  /body>
 </html>
